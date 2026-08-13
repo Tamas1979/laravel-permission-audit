@@ -81,6 +81,14 @@ php artisan vendor:publish --provider="Tamas1979\PermissionAudit\PermissionAudit
 
 Your user (or other subject) model must already use Spatie’s `HasRoles` (or equivalent). This package calls Spatie’s grant/revoke APIs under the hood.
 
+For **automatic event logging** of direct Spatie calls (`givePermissionTo`, `assignRole`, …), Spatie 8+ also needs events turned on in `config/permission.php`:
+
+```php
+'events_enabled' => true,
+```
+
+Without this, `listen_spatie_events` has nothing to listen to — Spatie does not dispatch attach/detach events by default.
+
 ---
 
 ## Usage
@@ -125,7 +133,9 @@ PermissionAudit::removeRole($user, 'moderator', reason: 'Demoted', blockReapply:
 
 ### Automatic Spatie event logging
 
-When `listen_spatie_events` is `true` (default), direct calls such as `$user->givePermissionTo(...)` / `assignRole(...)` are also written to `permission_audits` with `source = spatie_event`.
+When `listen_spatie_events` is `true` (default) **and** Spatie’s `permission.events_enabled` is `true`, direct calls such as `$user->givePermissionTo(...)` / `assignRole(...)` are also written to `permission_audits` with `source = spatie_event`.
+
+Spatie 8+ ships with `events_enabled => false`. Set it to `true` or the listener will never run.
 
 Auditor methods silence that listener so you do not get duplicate rows.
 
